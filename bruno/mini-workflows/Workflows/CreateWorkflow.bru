@@ -1,0 +1,43 @@
+meta {
+  name: Create Workflow (Save + Build)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/workflows/
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "test-workflow",
+    "description": "A simple two-node test workflow",
+    "graph_definition": {
+      "nodes": [
+        {"id": "start", "type": "llm", "config": {"model": "gemini-2.0-flash", "prompt": "Say hello in one word"}},
+        {"id": "end", "type": "llm", "config": {"model": "gemini-2.0-flash", "prompt": "Repeat: {{start.output}}"}}
+      ],
+      "edges": [
+        {"from": "start", "to": "end"}
+      ]
+    }
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.is_built: eq true
+  res.body.graph_definition: isDefined
+}
+
+docs {
+  Creates a new workflow, builds the LangGraph, and caches it.
+  Expects: 201 with is_built=true
+}

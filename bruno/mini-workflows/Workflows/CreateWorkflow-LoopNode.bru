@@ -1,0 +1,71 @@
+meta {
+  name: Create Workflow (Loop Node)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/workflows/
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "loop-test",
+    "description": "Workflow with loop node",
+    "graph_definition": {
+      "nodes": [
+        {
+          "id": "my-loop",
+          "type": "loop",
+          "config": {
+            "max_iterations": 3,
+            "body": {
+              "nodes": [
+                {
+                  "id": "process",
+                  "type": "llm",
+                  "config": {
+                    "model": "gemini-2.0-flash",
+                    "prompt": "Process iteration {{__loop_iterations}}"
+                  }
+                },
+                {
+                  "id": "guard",
+                  "type": "condition",
+                  "config": {
+                    "routes": {
+                      "true": "process",
+                      "false": "__exit__"
+                    }
+                  }
+                }
+              ],
+              "edges": [
+                {"from": "process", "to": "guard"},
+                {"from": "guard", "to": "process"},
+                {"from": "guard", "to": "__exit__"}
+              ]
+            }
+          }
+        }
+      ],
+      "edges": []
+    }
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isDefined
+  res.body.is_built: eq true
+}
+
+docs {
+  Creates a workflow with a loop node containing a sub-graph with condition guard.
+}

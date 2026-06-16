@@ -1,0 +1,38 @@
+meta {
+  name: Create Workflow - Edge References Missing Node
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/workflows/
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "bad-edge",
+    "graph_definition": {
+      "nodes": [
+        {"id": "start", "type": "llm", "config": {}}
+      ],
+      "edges": [
+        {"from": "start", "to": "ghost"}
+      ]
+    }
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: contains "non-existent node"
+}
+
+docs {
+  Tests that POST with edge referencing non-existent node returns 400.
+}

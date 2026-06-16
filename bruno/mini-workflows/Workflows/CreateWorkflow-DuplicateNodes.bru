@@ -1,0 +1,37 @@
+meta {
+  name: Create Workflow - Duplicate Node IDs
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/workflows/
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "dup-nodes",
+    "graph_definition": {
+      "nodes": [
+        {"id": "a", "type": "llm", "config": {}},
+        {"id": "a", "type": "llm", "config": {}}
+      ],
+      "edges": []
+    }
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.detail: contains "Duplicate node IDs"
+}
+
+docs {
+  Tests that POST with duplicate node IDs returns 400.
+}

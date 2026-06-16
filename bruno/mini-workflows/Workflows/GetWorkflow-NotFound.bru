@@ -1,0 +1,19 @@
+meta {
+  name: Get Workflow - Not Found
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/workflows/99999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Tests that GET on non-existent workflow ID returns 404.
+}

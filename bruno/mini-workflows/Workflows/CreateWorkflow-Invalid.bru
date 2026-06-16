@@ -1,0 +1,30 @@
+meta {
+  name: Create Workflow - Missing graph_definition
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/workflows/
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "bad-workflow",
+    "description": "Missing graph_definition should fail"
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+
+docs {
+  Tests that POST without graph_definition returns 422 (validation error).
+}

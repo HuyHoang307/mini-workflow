@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+      "bruno-mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "bruno-mcp"
+        ]
+      }
+    }
+  }

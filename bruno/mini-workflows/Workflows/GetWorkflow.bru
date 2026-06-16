@@ -1,0 +1,21 @@
+meta {
+  name: Get Workflow by ID
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/workflows/{{workflowId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.id: eq {{workflowId}}
+  res.body.is_built: eq true
+}
+
+docs {
+  Retrieves a single workflow by ID. Requires workflowId variable to be set.
+}
